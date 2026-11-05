@@ -4,9 +4,20 @@ use App\Http\Controllers\Api\V1\BusinessTransactionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\LedgerEntryController;
+use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('auth')->group(function (): void {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+});
+
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::prefix('auth')->group(function (): void {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
+
     Route::apiResource('customers', CustomerController::class)->only(['index']);
     Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index']);
     Route::apiResource('categories', CategoryController::class)->only(['index']);
