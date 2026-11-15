@@ -40,10 +40,6 @@ class LedgerEntryResource extends JsonResource
                     ],
                 ]),
             ],
-            'includes' => [
-                'customer' => $this->whenLoaded('customer', fn () => new CustomerResource($this->customer)),
-                'creator' => $this->whenLoaded('creator', fn () => new UserResource($this->creator)),
-            ],
         ];
     }
 }

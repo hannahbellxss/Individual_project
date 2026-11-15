@@ -18,12 +18,6 @@ class CategoryResource extends JsonResource
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],
-            'includes' => [
-                'businessTransactions' => $this->whenLoaded(
-                    'businessTransactions',
-                    fn () => BusinessTransactionResource::collection($this->businessTransactions)
-                ),
-            ],
         ];
     }
 }

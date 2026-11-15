@@ -2,25 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\LedgerEntryResource;
 use App\Models\LedgerEntry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class LedgerEntryController extends APIController
+class LedgerEntryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = LedgerEntry::query()->orderByDesc('transaction_date')
+        $query = LedgerEntry::query()
+            ->with(['customer.user:id,name,email', 'creator:id,name'])
+            ->orderByDesc('transaction_date')
             ->orderByDesc('id');
-
-        if ($this->include('customer')) {
-            $query->with('customer');
-        }
-
-        if ($this->include('creator')) {
-            $query->with('creator:id,name');
-        }
 
         if ($request->user()->role !== 'admin') {
             $query->whereHas('customer', function ($customerQuery) use ($request): void {
@@ -42,22 +37,7 @@ class LedgerEntryController extends APIController
 
         return $this->ok(
             'Ledger entry retrieved successfully.',
-            new LedgerEntryResource($ledgerEntry->load($this->ledgerEntryIncludes()))
+            new LedgerEntryResource($ledgerEntry->load(['customer', 'creator:id,name']))
         );
-    }
-
-    private function ledgerEntryIncludes(): array
-    {
-        $includes = [];
-
-        if ($this->include('customer')) {
-            $includes[] = 'customer';
-        }
-
-        if ($this->include('creator')) {
-            $includes[] = 'creator:id,name';
-        }
-
-        return $includes;
     }
 }

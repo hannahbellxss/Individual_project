@@ -2,28 +2,17 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class UsersController extends APIController
+class UsersController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = User::query();
-
-        if ($this->include('customer')) {
-            $query->with('customer');
-        }
-
-        if ($this->include('created-ledger-entries')) {
-            $query->with('createdLedgerEntries');
-        }
-
-        if ($this->include('business-transactions')) {
-            $query->with('businessTransactions');
-        }
+        $query = User::query()->with('customer');
 
         if ($request->user()->role !== 'admin') {
             $query->whereKey($request->user()->id);
@@ -45,26 +34,7 @@ class UsersController extends APIController
 
         return $this->ok(
             'User retrieved successfully.',
-            new UserResource($user->load($this->userIncludes()))
+            new UserResource($user->load('customer'))
         );
-    }
-
-    private function userIncludes(): array
-    {
-        $includes = [];
-
-        if ($this->include('customer')) {
-            $includes[] = 'customer';
-        }
-
-        if ($this->include('created-ledger-entries')) {
-            $includes[] = 'createdLedgerEntries';
-        }
-
-        if ($this->include('business-transactions')) {
-            $includes[] = 'businessTransactions';
-        }
-
-        return $includes;
     }
 }
