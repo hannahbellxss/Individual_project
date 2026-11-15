@@ -44,6 +44,10 @@ class BusinessTransactionResource extends JsonResource
                     ],
                 ]),
             ],
+            'includes' => [
+                'category' => $this->whenLoaded('category', fn () => new CategoryResource($this->category)),
+                'user' => $this->whenLoaded('user', fn () => new UserResource($this->user)),
+            ],
         ];
     }
 }

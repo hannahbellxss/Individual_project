@@ -30,11 +30,20 @@ class UserResource extends JsonResource
                         'id' => $this->customer->id,
                     ],
                 ]),
-                'createdLedgerEntries' => $this->whenLoaded('createdLedgerEntries', fn () =>
-                    LedgerEntryResource::collection($this->createdLedgerEntries)
+                'createdLedgerEntries' => $this->whenLoaded('createdLedgerEntries', fn () => LedgerEntryResource::collection($this->createdLedgerEntries)
                 ),
-                'businessTransactions' => $this->whenLoaded('businessTransactions', fn () =>
-                    BusinessTransactionResource::collection($this->businessTransactions)
+                'businessTransactions' => $this->whenLoaded('businessTransactions', fn () => BusinessTransactionResource::collection($this->businessTransactions)
+                ),
+            ],
+            'includes' => [
+                'customer' => $this->whenLoaded('customer', fn () => new CustomerResource($this->customer)),
+                'createdLedgerEntries' => $this->whenLoaded(
+                    'createdLedgerEntries',
+                    fn () => LedgerEntryResource::collection($this->createdLedgerEntries)
+                ),
+                'businessTransactions' => $this->whenLoaded(
+                    'businessTransactions',
+                    fn () => BusinessTransactionResource::collection($this->businessTransactions)
                 ),
             ],
         ];
