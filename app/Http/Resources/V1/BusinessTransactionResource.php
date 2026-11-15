@@ -16,10 +16,7 @@ class BusinessTransactionResource extends JsonResource
                 'transactionType' => $this->type,
                 'amount' => $this->amount,
                 'transactionDate' => $this->transaction_date?->toDateString(),
-                'description' => $this->when(
-                    $request->routeIs('business-transactions.show'),
-                    $this->description
-                ),
+                'description' => $this->description,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],

@@ -16,10 +16,7 @@ class LedgerEntryResource extends JsonResource
                 'entryType' => $this->entry_type,
                 'amount' => $this->amount,
                 'transactionDate' => $this->transaction_date?->toDateString(),
-                'description' => $this->when(
-                    $request->routeIs('ledger-entries.show'),
-                    $this->description
-                ),
+                'description' => $this->description,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],

@@ -16,10 +16,7 @@ class UserResource extends JsonResource
                 'name' => $this->name,
                 'email' => $this->email,
                 'role' => $this->role,
-                'emailVerifiedAt' => $this->when(
-                    $request->routeIs('users.show'),
-                    $this->email_verified_at
-                ),
+                'emailVerifiedAt' => $this->email_verified_at,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],
