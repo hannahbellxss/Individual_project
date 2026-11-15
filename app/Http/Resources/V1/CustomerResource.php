@@ -14,7 +14,10 @@ class CustomerResource extends JsonResource
             'id' => $this->id,
             'attributes' => [
                 'contactNumber' => $this->contact_number,
-                'address' => $this->address,
+                'address' => $this->when(
+                    $request->routeIs('customers.show'),
+                    $this->address
+                ),
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],
