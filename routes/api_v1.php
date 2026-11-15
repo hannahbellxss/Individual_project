@@ -18,8 +18,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('logout', [AuthController::class, 'logout']);
     });
 
-    Route::apiResource('customers', CustomerController::class)->only(['index']);
-    Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index']);
-    Route::apiResource('categories', CategoryController::class)->only(['index']);
-    Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index']);
+    Route::apiResource('customers', CustomerController::class)->only(['index', 'show']);
+    Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index', 'show']);
+    Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
+    Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show']);
 });
