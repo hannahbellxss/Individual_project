@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BusinessTransactionFilter;
+use App\Http\Requests\Api\V1\ReplaceBusinessTransactionRequest;
 use App\Http\Requests\Api\V1\StoreBusinessTransactionRequest;
 use App\Http\Resources\V1\BusinessTransactionResource;
 use App\Models\BusinessTransaction;
@@ -52,6 +53,18 @@ class BusinessTransactionController extends APIController
         $businessTransaction->delete();
 
         return $this->ok('Business transaction deleted successfully.');
+    }
+
+    public function replace(
+        ReplaceBusinessTransactionRequest $request,
+        BusinessTransaction $businessTransaction
+    ): JsonResponse {
+        $businessTransaction->update($request->mappedAttributes());
+
+        return $this->ok(
+            'Business transaction replaced successfully.',
+            new BusinessTransactionResource($businessTransaction->refresh())
+        );
     }
 
     private function businessTransactionIncludes(): array

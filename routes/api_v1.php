@@ -24,6 +24,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index', 'show']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
     Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show', 'store', 'destroy']);
+    Route::put(
+        'business-transactions/{business_transaction}',
+        [BusinessTransactionController::class, 'replace']
+    )->name('business-transactions.replace');
     Route::post(
         'users/{user}/business-transactions',
         [BusinessTransactionController::class, 'store']
