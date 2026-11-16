@@ -49,7 +49,9 @@ class BusinessTransactionController extends APIController
 
     public function destroy(Request $request, BusinessTransaction $businessTransaction): JsonResponse
     {
-        abort_unless($request->user()->role === 'admin', 403, 'Only Admin users can delete business transactions.');
+        if (! $this->isAble('delete', $businessTransaction)) {
+            return $this->notAuthorized('You are not authorized to delete business transactions.');
+        }
 
         $businessTransaction->delete();
 
@@ -60,6 +62,10 @@ class BusinessTransactionController extends APIController
         ReplaceBusinessTransactionRequest $request,
         BusinessTransaction $businessTransaction
     ): JsonResponse {
+        if (! $this->isAble('update', $businessTransaction)) {
+            return $this->notAuthorized('You are not authorized to replace business transactions.');
+        }
+
         $businessTransaction->update($request->mappedAttributes());
 
         return $this->ok(
@@ -72,6 +78,10 @@ class BusinessTransactionController extends APIController
         UpdateBusinessTransactionRequest $request,
         BusinessTransaction $businessTransaction
     ): JsonResponse {
+        if (! $this->isAble('update', $businessTransaction)) {
+            return $this->notAuthorized('You are not authorized to update business transactions.');
+        }
+
         $businessTransaction->update($request->mappedAttributes());
 
         return $this->ok(

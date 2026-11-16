@@ -41,8 +41,7 @@ trait ApiResponses
         string $message,
         int $statusCode = 400,
         mixed $errors = null
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $response = [
             'message' => $message,
             'status' => $statusCode,
@@ -54,5 +53,9 @@ trait ApiResponses
 
         return response()->json($response, $statusCode);
     }
-}
 
+    protected function notAuthorized(string $message = 'You are not authorized to perform this action.'): JsonResponse
+    {
+        return $this->error($message, 403);
+    }
+}
