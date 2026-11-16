@@ -23,7 +23,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('customers', CustomerController::class)->only(['index', 'show']);
     Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index', 'show']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
-    Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show', 'store']);
+    Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show', 'store', 'destroy']);
     Route::post(
         'users/{user}/business-transactions',
         [BusinessTransactionController::class, 'store']

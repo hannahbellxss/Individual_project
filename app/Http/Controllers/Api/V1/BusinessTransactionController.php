@@ -45,6 +45,15 @@ class BusinessTransactionController extends APIController
         );
     }
 
+    public function destroy(Request $request, BusinessTransaction $businessTransaction): JsonResponse
+    {
+        abort_unless($request->user()->role === 'admin', 403, 'Only Admin users can delete business transactions.');
+
+        $businessTransaction->delete();
+
+        return $this->ok('Business transaction deleted successfully.');
+    }
+
     private function businessTransactionIncludes(): array
     {
         $includes = [];
