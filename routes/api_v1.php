@@ -1,10 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BusinessTransactionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\LedgerEntryController;
-use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\UserBusinessTransactionsController;
 use App\Http\Controllers\Api\V1\UsersController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
     Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show']);
     Route::apiResource('users', UsersController::class)->only(['index', 'show']);
+    Route::get(
+        'users/{user}/business-transactions',
+        [UserBusinessTransactionsController::class, 'index']
+    )->name('users.business-transactions.index');
 });
