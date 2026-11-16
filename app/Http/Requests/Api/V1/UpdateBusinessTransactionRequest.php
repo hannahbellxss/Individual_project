@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 /**
  * Validates partial business transaction updates.
  */
@@ -9,7 +11,7 @@ class UpdateBusinessTransactionRequest extends BaseBusinessTransactionRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return $this->user()?->tokenCan(Abilities::UpdateBusinessTransaction) ?? false;
     }
 
     public function rules(): array

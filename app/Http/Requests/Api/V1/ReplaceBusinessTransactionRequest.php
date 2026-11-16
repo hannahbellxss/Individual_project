@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 /**
  * Validates a complete replacement of a business transaction.
  */
@@ -9,7 +11,7 @@ class ReplaceBusinessTransactionRequest extends BaseBusinessTransactionRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return $this->user()?->tokenCan(Abilities::ReplaceBusinessTransaction) ?? false;
     }
 
     public function rules(): array

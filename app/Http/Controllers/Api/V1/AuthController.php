@@ -49,12 +49,13 @@ class AuthController extends Controller
 
     private function tokenData(User $user): array
     {
-        $token = $user->createToken('bizledger-api')->plainTextToken;
+        $token = $user->createToken('bizledger-api', $user->getAbilities())->plainTextToken;
 
         return [
             'user' => $user,
             'access_token' => $token,
             'token_type' => 'Bearer',
+            'abilities' => $user->getAbilities(),
         ];
     }
 }

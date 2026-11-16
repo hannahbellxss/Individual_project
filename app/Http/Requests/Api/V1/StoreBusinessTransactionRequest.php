@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 /**
  * Validates direct and user-nested business transaction creation requests.
  */
@@ -9,7 +11,7 @@ class StoreBusinessTransactionRequest extends BaseBusinessTransactionRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return $this->user()?->tokenCan(Abilities::CreateBusinessTransaction) ?? false;
     }
 
     protected function prepareForValidation(): void

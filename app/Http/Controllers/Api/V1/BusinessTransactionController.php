@@ -62,7 +62,7 @@ class BusinessTransactionController extends APIController
         ReplaceBusinessTransactionRequest $request,
         BusinessTransaction $businessTransaction
     ): JsonResponse {
-        if (! $this->isAble('update', $businessTransaction)) {
+        if (! $this->isAble('replace', $businessTransaction)) {
             return $this->notAuthorized('You are not authorized to replace business transactions.');
         }
 
