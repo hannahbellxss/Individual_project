@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 
 abstract class QueryFilter
 {
+    protected array $sortable = [];
+
     protected Builder $builder;
 
     protected Request $request;
@@ -27,5 +29,30 @@ abstract class QueryFilter
         }
 
         return $builder;
+    }
+
+    /**
+     * ?sort=name or ?sort=-createdAt,email
+     */
+    protected function sort($value): void
+    {
+        foreach (explode(',', $value) as $sortAttribute) {
+            $direction = 'asc';
+
+            if (str_starts_with($sortAttribute, '-')) {
+                $direction = 'desc';
+                $sortAttribute = substr($sortAttribute, 1);
+            }
+
+            if (
+                ! array_key_exists($sortAttribute, $this->sortable)
+                && ! in_array($sortAttribute, $this->sortable, true)
+            ) {
+                continue;
+            }
+
+            $columnName = $this->sortable[$sortAttribute] ?? $sortAttribute;
+            $this->builder->orderBy($columnName, $direction);
+        }
     }
 }

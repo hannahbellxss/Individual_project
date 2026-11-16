@@ -7,6 +7,14 @@ namespace App\Http\Filters\V1;
  */
 class BusinessTransactionFilter extends QueryFilter
 {
+    protected array $sortable = [
+        'transactionType' => 'type',
+        'amount',
+        'transactionDate' => 'transaction_date',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
+    ];
+
     /**
      * ?createdAt=2026-08-19 or ?createdAt=2026-08-01,2026-08-31
      */

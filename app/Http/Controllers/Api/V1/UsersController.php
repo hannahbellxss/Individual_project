@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Filters\V1\UserFilter;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -9,21 +10,9 @@ use Illuminate\Http\Request;
 
 class UsersController extends APIController
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, UserFilter $filters): JsonResponse
     {
-        $query = User::query();
-
-        if ($this->include('customer')) {
-            $query->with('customer');
-        }
-
-        if ($this->include('created-ledger-entries')) {
-            $query->with('createdLedgerEntries');
-        }
-
-        if ($this->include('business-transactions')) {
-            $query->with('businessTransactions');
-        }
+        $query = User::filter($filters);
 
         if ($request->user()->role !== 'admin') {
             $query->whereKey($request->user()->id);
