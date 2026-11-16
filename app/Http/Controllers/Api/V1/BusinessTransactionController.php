@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Filters\V1\BusinessTransactionFilter;
 use App\Http\Resources\V1\BusinessTransactionResource;
 use App\Models\BusinessTransaction;
 use Illuminate\Http\JsonResponse;
@@ -9,21 +10,13 @@ use Illuminate\Http\Request;
 
 class BusinessTransactionController extends APIController
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, BusinessTransactionFilter $filters): JsonResponse
     {
         abort_unless($request->user()->role === 'admin', 403, 'Only Admin users can view business transactions.');
 
-        $query = BusinessTransaction::query()
+        $query = BusinessTransaction::filter($filters)
             ->orderByDesc('transaction_date')
             ->orderByDesc('id');
-
-        if ($this->include('category')) {
-            $query->with('category:id,name,transaction_type');
-        }
-
-        if ($this->include('user')) {
-            $query->with('user:id,name');
-        }
 
         return $this->ok(
             'Business transactions retrieved successfully.',
