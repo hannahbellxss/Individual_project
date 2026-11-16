@@ -28,6 +28,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
         'business-transactions/{business_transaction}',
         [BusinessTransactionController::class, 'replace']
     )->name('business-transactions.replace');
+    Route::patch(
+        'business-transactions/{business_transaction}',
+        [BusinessTransactionController::class, 'update']
+    )->name('business-transactions.update');
     Route::post(
         'users/{user}/business-transactions',
         [BusinessTransactionController::class, 'store']

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Filters\V1\BusinessTransactionFilter;
 use App\Http\Requests\Api\V1\ReplaceBusinessTransactionRequest;
 use App\Http\Requests\Api\V1\StoreBusinessTransactionRequest;
+use App\Http\Requests\Api\V1\UpdateBusinessTransactionRequest;
 use App\Http\Resources\V1\BusinessTransactionResource;
 use App\Models\BusinessTransaction;
 use Illuminate\Http\JsonResponse;
@@ -63,6 +64,18 @@ class BusinessTransactionController extends APIController
 
         return $this->ok(
             'Business transaction replaced successfully.',
+            new BusinessTransactionResource($businessTransaction->refresh())
+        );
+    }
+
+    public function update(
+        UpdateBusinessTransactionRequest $request,
+        BusinessTransaction $businessTransaction
+    ): JsonResponse {
+        $businessTransaction->update($request->mappedAttributes());
+
+        return $this->ok(
+            'Business transaction updated successfully.',
             new BusinessTransactionResource($businessTransaction->refresh())
         );
     }
