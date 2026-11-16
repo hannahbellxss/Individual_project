@@ -2,17 +2,24 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\CustomerResource;
 use App\Models\Customer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CustomerController extends Controller
+class CustomerController extends APIController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Customer::query()->with(['user:id,name,email', 'ledgerEntries']);
+        $query = Customer::query();
+
+        if ($this->include('user')) {
+            $query->with('user:id,name,email');
+        }
+
+        if ($this->include('ledger-entries')) {
+            $query->with('ledgerEntries');
+        }
 
         if ($request->user()->role !== 'admin') {
             $query->where('user_id', $request->user()->id);
@@ -31,7 +38,22 @@ class CustomerController extends Controller
 
         return $this->ok(
             'Customer retrieved successfully.',
-            new CustomerResource($customer->load(['user:id,name,email', 'ledgerEntries']))
+            new CustomerResource($customer->load($this->customerIncludes()))
         );
+    }
+
+    private function customerIncludes(): array
+    {
+        $includes = [];
+
+        if ($this->include('user')) {
+            $includes[] = 'user:id,name,email';
+        }
+
+        if ($this->include('ledger-entries')) {
+            $includes[] = 'ledgerEntries';
+        }
+
+        return $includes;
     }
 }

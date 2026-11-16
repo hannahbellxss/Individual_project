@@ -32,8 +32,14 @@ class CustomerResource extends JsonResource
                         ],
                     ],
                 ]),
-                'ledgerEntries' => $this->whenLoaded('ledgerEntries', fn () =>
-                    LedgerEntryResource::collection($this->ledgerEntries)
+                'ledgerEntries' => $this->whenLoaded('ledgerEntries', fn () => LedgerEntryResource::collection($this->ledgerEntries)
+                ),
+            ],
+            'includes' => [
+                'user' => $this->whenLoaded('user', fn () => new UserResource($this->user)),
+                'ledgerEntries' => $this->whenLoaded(
+                    'ledgerEntries',
+                    fn () => LedgerEntryResource::collection($this->ledgerEntries)
                 ),
             ],
         ];
