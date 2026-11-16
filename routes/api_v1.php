@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\LedgerEntryController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\UsersController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
@@ -22,4 +23,5 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('ledger-entries', LedgerEntryController::class)->only(['index', 'show']);
     Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
     Route::apiResource('business-transactions', BusinessTransactionController::class)->only(['index', 'show']);
+    Route::apiResource('users', UsersController::class)->only(['index', 'show']);
 });
