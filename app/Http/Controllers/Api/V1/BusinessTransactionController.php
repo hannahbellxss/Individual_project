@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BusinessTransactionFilter;
+use App\Http\Requests\Api\V1\StoreBusinessTransactionRequest;
 use App\Http\Resources\V1\BusinessTransactionResource;
 use App\Models\BusinessTransaction;
 use Illuminate\Http\JsonResponse;
@@ -10,6 +11,16 @@ use Illuminate\Http\Request;
 
 class BusinessTransactionController extends APIController
 {
+    public function store(StoreBusinessTransactionRequest $request): JsonResponse
+    {
+        $businessTransaction = BusinessTransaction::create($request->mappedAttributes());
+
+        return $this->created(
+            'Business transaction created successfully.',
+            new BusinessTransactionResource($businessTransaction)
+        );
+    }
+
     public function index(Request $request, BusinessTransactionFilter $filters): JsonResponse
     {
         abort_unless($request->user()->role === 'admin', 403, 'Only Admin users can view business transactions.');
