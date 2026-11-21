@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BusinessTransactionFilter;
+use App\Http\Requests\Api\V1\ReplaceBusinessTransactionRequest;
+use App\Http\Requests\Api\V1\StoreBusinessTransactionRequest;
+use App\Http\Requests\Api\V1\UpdateBusinessTransactionRequest;
 use App\Http\Resources\V1\BusinessTransactionResource;
 use App\Models\BusinessTransaction;
 use App\Models\User;
@@ -14,6 +17,8 @@ use Illuminate\Http\Request;
  */
 class UserBusinessTransactionsController extends APIController
 {
+    public function __construct(private BusinessTransactionController $transactions) {}
+
     /**
      * GET /api/v1/users/{user}/business-transactions
      */
@@ -39,5 +44,31 @@ class UserBusinessTransactionsController extends APIController
                     ->paginate(15)
             )
         );
+    }
+
+    public function store(StoreBusinessTransactionRequest $request, User $user): JsonResponse
+    {
+        return $this->transactions->store($request);
+    }
+
+    public function replace(
+        ReplaceBusinessTransactionRequest $request,
+        User $user,
+        BusinessTransaction $businessTransaction
+    ): JsonResponse {
+        return $this->transactions->replace($request, $businessTransaction);
+    }
+
+    public function update(
+        UpdateBusinessTransactionRequest $request,
+        User $user,
+        BusinessTransaction $businessTransaction
+    ): JsonResponse {
+        return $this->transactions->update($request, $businessTransaction);
+    }
+
+    public function destroy(Request $request, User $user, BusinessTransaction $businessTransaction): JsonResponse
+    {
+        return $this->transactions->destroy($request, $businessTransaction);
     }
 }

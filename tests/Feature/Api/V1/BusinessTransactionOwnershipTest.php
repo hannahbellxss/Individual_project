@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class BusinessTransactionOwnershipTest extends TestCase
@@ -110,6 +111,65 @@ class BusinessTransactionOwnershipTest extends TestCase
         ])->assertOk();
 
         $this->assertDatabaseHas('business_transactions', ['id' => $transaction->id, 'user_id' => $client->id]);
+    }
+
+    #[TestWith(['PUT', 'replace'])]
+    #[TestWith(['PATCH', 'update'])]
+    #[TestWith(['DELETE', 'destroy'])]
+    public function test_nested_write_returns_404_for_a_transaction_outside_the_url_user(string $method, string $action): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherUser = User::factory()->create();
+        $transaction = BusinessTransaction::factory()->for($admin)->create();
+        Sanctum::actingAs($admin, $admin->getAbilities());
+
+        $this->json($method, route("users.business-transactions.{$action}", [$otherUser, $transaction]))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('business_transactions', ['id' => $transaction->id, 'user_id' => $admin->id]);
+    }
+
+    public function test_client_can_patch_their_transaction_through_the_nested_route(): void
+    {
+        $client = User::factory()->client()->create();
+        $transaction = BusinessTransaction::factory()->for($client)->create();
+        Sanctum::actingAs($client, $client->getAbilities());
+
+        $this->patchJson(route('users.business-transactions.update', [$client, $transaction]), [
+            'data' => ['attributes' => ['description' => 'Updated through nested route']],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('business_transactions', [
+            'id' => $transaction->id, 'user_id' => $client->id, 'description' => 'Updated through nested route',
+        ]);
+    }
+
+    public function test_admin_can_replace_a_transaction_through_the_nested_route(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $transaction = BusinessTransaction::factory()->for($admin)->create();
+        Sanctum::actingAs($admin, $admin->getAbilities());
+        $payload = $this->transactionPayload($transaction->category, $admin);
+        $payload['data']['attributes']['description'] = 'Replaced through nested route';
+
+        $this->putJson(route('users.business-transactions.replace', [$admin, $transaction]), $payload)
+            ->assertOk();
+
+        $this->assertDatabaseHas('business_transactions', [
+            'id' => $transaction->id, 'description' => 'Replaced through nested route',
+        ]);
+    }
+
+    public function test_admin_can_delete_a_transaction_through_the_nested_route(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $transaction = BusinessTransaction::factory()->for($admin)->create();
+        Sanctum::actingAs($admin, $admin->getAbilities());
+
+        $this->deleteJson(route('users.business-transactions.destroy', [$admin, $transaction]))
+            ->assertOk();
+
+        $this->assertModelMissing($transaction);
     }
 
     private function transactionPayload(Category $category, User $owner): array
