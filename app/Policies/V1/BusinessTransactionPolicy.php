@@ -13,8 +13,9 @@ class BusinessTransactionPolicy
 {
     public function update(User $user, BusinessTransaction $businessTransaction): bool
     {
-        return $user->role === 'admin'
-            && $user->tokenCan(Abilities::UpdateBusinessTransaction);
+        return ($user->role === 'admin' && $user->tokenCan(Abilities::UpdateBusinessTransaction))
+            || ($user->tokenCan(Abilities::UpdateOwnBusinessTransaction)
+                && $businessTransaction->user_id === $user->getKey());
     }
 
     public function replace(User $user, BusinessTransaction $businessTransaction): bool

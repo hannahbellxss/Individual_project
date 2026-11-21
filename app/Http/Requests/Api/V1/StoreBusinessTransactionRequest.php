@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Permissions\V1\Abilities;
+use Illuminate\Validation\Rule;
 
 /**
  * Validates direct and user-nested business transaction creation requests.
@@ -11,32 +12,22 @@ class StoreBusinessTransactionRequest extends BaseBusinessTransactionRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->tokenCan(Abilities::CreateBusinessTransaction) ?? false;
+        return $this->canCreateForAnyUser()
+            || ($this->user()?->tokenCan(Abilities::CreateOwnBusinessTransaction) ?? false);
     }
 
     protected function prepareForValidation(): void
     {
-        if ($this->routeIs('users.business-transactions.store')) {
-            $this->merge([
-                'data' => array_merge($this->input('data', []), [
-                    'relationships' => array_merge(
-                        $this->input('data.relationships', []),
-                        [
-                            'user' => [
-                                'data' => [
-                                    'id' => $this->route('user')->getKey(),
-                                ],
-                            ],
-                        ]
-                    ),
-                ]),
-            ]);
+        if ($this->routeIs('users.business-transactions.store')
+            && is_array($this->input('data', []))
+            && is_array($this->input('data.relationships', []))) {
+            $this->merge(['data.relationships.user.data.id' => $this->route('user')->getKey()]);
         }
     }
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => ['required', 'array'],
             'data.attributes' => ['required', 'array'],
             'data.attributes.transactionType' => ['required', 'string', 'in:income,expense'],
@@ -46,5 +37,18 @@ class StoreBusinessTransactionRequest extends BaseBusinessTransactionRequest
             'data.relationships.category.data.id' => ['required', 'integer', 'exists:categories,id'],
             'data.relationships.user.data.id' => ['required', 'integer', 'exists:users,id'],
         ];
+
+        if (! $this->canCreateForAnyUser()) {
+            $rules['data.relationships.user.data.id'][] = Rule::in([$this->user()->getKey()]);
+        }
+
+        return $rules;
+    }
+
+    private function canCreateForAnyUser(): bool
+    {
+        $user = $this->user();
+
+        return $user?->role === 'admin' && $user->tokenCan(Abilities::CreateBusinessTransaction);
     }
 }

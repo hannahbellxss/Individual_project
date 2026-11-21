@@ -11,7 +11,11 @@ final class Abilities
 {
     public const CreateBusinessTransaction = 'business-transaction:create';
 
+    public const CreateOwnBusinessTransaction = 'business-transaction:own:create';
+
     public const UpdateBusinessTransaction = 'business-transaction:update';
+
+    public const UpdateOwnBusinessTransaction = 'business-transaction:own:update';
 
     public const ReplaceBusinessTransaction = 'business-transaction:replace';
 
@@ -31,6 +35,9 @@ final class Abilities
             ];
         }
 
-        return [];
+        return $user->role === 'client' ? [
+            self::CreateOwnBusinessTransaction,
+            self::UpdateOwnBusinessTransaction,
+        ] : [];
     }
 }

@@ -11,12 +11,13 @@ class UpdateBusinessTransactionRequest extends BaseBusinessTransactionRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->tokenCan(Abilities::UpdateBusinessTransaction) ?? false;
+        return $this->canUpdateForAnyUser()
+            || ($this->user()?->tokenCan(Abilities::UpdateOwnBusinessTransaction) ?? false);
     }
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => ['sometimes', 'array'],
             'data.attributes' => ['sometimes', 'array'],
             'data.attributes.transactionType' => ['sometimes', 'string', 'in:income,expense'],
@@ -27,5 +28,19 @@ class UpdateBusinessTransactionRequest extends BaseBusinessTransactionRequest
             'data.relationships.category.data.id' => ['sometimes', 'integer', 'exists:categories,id'],
             'data.relationships.user.data.id' => ['sometimes', 'integer', 'exists:users,id'],
         ];
+
+        if (! $this->canUpdateForAnyUser()) {
+            unset($rules['data.relationships.user.data.id']);
+            $rules['data.relationships.user'] = ['missing'];
+        }
+
+        return $rules;
+    }
+
+    private function canUpdateForAnyUser(): bool
+    {
+        $user = $this->user();
+
+        return $user?->role === 'admin' && $user->tokenCan(Abilities::UpdateBusinessTransaction);
     }
 }

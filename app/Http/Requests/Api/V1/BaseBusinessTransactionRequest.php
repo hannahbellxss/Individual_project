@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 /**
  * Shared request behavior for creating and updating transactions.
@@ -26,11 +27,12 @@ class BaseBusinessTransactionRequest extends FormRequest
             'data.relationships.user.data.id' => 'user_id',
         ], $otherAttributes);
 
+        $validated = $this->validated();
         $attributes = [];
 
         foreach ($attributeMap as $key => $attribute) {
-            if ($this->has($key)) {
-                $attributes[$attribute] = $this->input($key);
+            if (Arr::has($validated, $key)) {
+                $attributes[$attribute] = Arr::get($validated, $key);
             }
         }
 
