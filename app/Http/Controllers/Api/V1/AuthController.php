@@ -10,8 +10,18 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @group Authentication
+ */
 class AuthController extends Controller
 {
+    /**
+     * Register an account
+     *
+     * Creates an account and returns a Sanctum access token.
+     *
+     * @unauthenticated
+     */
     public function register(RegisterUserRequest $request): JsonResponse
     {
         $user = User::create([
@@ -24,6 +34,13 @@ class AuthController extends Controller
         return $this->created('Registration successful.', $this->tokenData($user));
     }
 
+    /**
+     * Log in
+     *
+     * Returns a Sanctum access token for authenticated requests.
+     *
+     * @unauthenticated
+     */
     public function login(LoginUserRequest $request): JsonResponse
     {
         $user = User::where('email', $request->string('email')->toString())->first();

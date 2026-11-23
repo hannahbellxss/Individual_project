@@ -15,6 +15,9 @@ use Illuminate\Http\Request;
 /**
  * Business transactions that belong to one user.
  */
+/**
+ * @group User Business Transactions
+ */
 class UserBusinessTransactionsController extends APIController
 {
     public function __construct(private BusinessTransactionController $transactions) {}
@@ -46,6 +49,11 @@ class UserBusinessTransactionsController extends APIController
         );
     }
 
+    /**
+     * Create a transaction for a user
+     *
+     * The user in the URL supplies the transaction owner.
+     */
     public function store(StoreBusinessTransactionRequest $request, User $user): JsonResponse
     {
         return $this->transactions->store($request);

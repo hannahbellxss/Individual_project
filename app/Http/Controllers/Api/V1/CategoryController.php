@@ -7,6 +7,9 @@ use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group Categories
+ */
 class CategoryController extends APIController
 {
     public function index(Request $request): JsonResponse

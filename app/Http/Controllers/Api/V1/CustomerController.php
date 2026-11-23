@@ -7,6 +7,9 @@ use App\Models\Customer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group Customers
+ */
 class CustomerController extends APIController
 {
     public function index(Request $request): JsonResponse

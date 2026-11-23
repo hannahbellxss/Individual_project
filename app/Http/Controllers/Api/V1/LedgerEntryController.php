@@ -7,6 +7,9 @@ use App\Models\LedgerEntry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @group Ledger Entries
+ */
 class LedgerEntryController extends APIController
 {
     public function index(Request $request): JsonResponse

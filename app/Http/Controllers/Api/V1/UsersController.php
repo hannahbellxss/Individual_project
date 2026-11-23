@@ -12,6 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @group Users
+ */
 class UsersController extends APIController
 {
     public function index(Request $request, UserFilter $filters): JsonResponse

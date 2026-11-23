@@ -38,11 +38,36 @@ class StoreBusinessTransactionRequest extends BaseBusinessTransactionRequest
             'data.relationships.user.data.id' => ['required', 'integer', 'exists:users,id'],
         ];
 
-        if (! $this->canCreateForAnyUser()) {
-            $rules['data.relationships.user.data.id'][] = Rule::in([$this->user()->getKey()]);
+        $user = $this->user();
+        if ($user === null && $this->routeIs('users.business-transactions.store')) {
+            unset($rules['data.relationships.user.data.id']);
+        }
+
+        if ($user !== null && ! $this->canCreateForAnyUser()) {
+            $rules['data.relationships.user.data.id'][] = Rule::in([$user->getKey()]);
         }
 
         return $rules;
+    }
+
+    public function bodyParameters(): array
+    {
+        $parameters = [
+            'data.attributes.transactionType' => ['description' => 'Income or expense.', 'example' => 'expense'],
+            'data.attributes.amount' => ['description' => 'A positive transaction amount.', 'example' => 125.50],
+            'data.attributes.transactionDate' => ['description' => 'The transaction date in YYYY-MM-DD format.', 'example' => '2026-11-22'],
+            'data.attributes.description' => ['description' => 'An optional description.', 'example' => 'Office supplies'],
+            'data.relationships.category.data.id' => ['description' => 'The ID of an existing category.', 'example' => 1],
+        ];
+
+        if (! $this->routeIs('users.business-transactions.store')) {
+            $parameters['data.relationships.user.data.id'] = [
+                'description' => 'The ID of the user who owns the transaction.',
+                'example' => 1,
+            ];
+        }
+
+        return $parameters;
     }
 
     private function canCreateForAnyUser(): bool
