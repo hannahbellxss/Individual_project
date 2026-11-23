@@ -35,7 +35,7 @@ class BusinessTransactionOwnershipTest extends TestCase
 
         $this->postJson(route('business-transactions.store'), $this->transactionPayload($category, $otherUser))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('data.relationships.user.data.id');
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.relationships.user.data.id']);
 
         $this->assertDatabaseCount('business_transactions', 0);
     }
@@ -49,7 +49,7 @@ class BusinessTransactionOwnershipTest extends TestCase
 
         $this->postJson(route('users.business-transactions.store', $otherUser), $this->transactionPayload($category, $client))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('data.relationships.user.data.id');
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.relationships.user.data.id']);
 
         $this->postJson(route('users.business-transactions.store', $client), $this->transactionPayload($category, $otherUser))
             ->assertCreated();
@@ -81,7 +81,7 @@ class BusinessTransactionOwnershipTest extends TestCase
 
         $this->patchJson(route('business-transactions.update', $transaction), [
             'data' => ['relationships' => ['user' => null]],
-        ])->assertUnprocessable()->assertJsonValidationErrors('data.relationships.user');
+        ])->assertUnprocessable()->assertJsonFragment(['status' => 422, 'source' => 'data.relationships.user']);
 
         $this->assertDatabaseHas('business_transactions', ['id' => $transaction->id, 'user_id' => $client->id]);
     }

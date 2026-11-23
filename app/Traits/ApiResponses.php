@@ -37,25 +37,28 @@ trait ApiResponses
         ], 204);
     }
 
-    protected function error(
-        string $message,
-        int $statusCode = 400,
-        mixed $errors = null
-    ): JsonResponse {
-        $response = [
-            'message' => $message,
-            'status' => $statusCode,
-        ];
+    /**
+     * @param  string|list<array{status: int, message: string, source: string}>  $errors
+     */
+    protected function error(string|array $errors = [], ?int $statusCode = null): JsonResponse
+    {
+        $status = $statusCode ?? (is_string($errors) ? 400 : ($errors[0]['status'] ?? 500));
 
-        if ($errors !== null) {
-            $response['errors'] = $errors;
+        if ($status < 100 || $status > 599) {
+            $status = 500;
         }
 
-        return response()->json($response, $statusCode);
+        $body = is_string($errors)
+            ? ['message' => $errors, 'status' => $status]
+            : ['errors' => $errors];
+
+        return response()->json($body, $status);
     }
 
     protected function notAuthorized(string $message = 'You are not authorized to perform this action.'): JsonResponse
     {
-        return $this->error($message, 403);
+        return $this->error([
+            ['status' => 403, 'message' => $message, 'source' => ''],
+        ]);
     }
 }

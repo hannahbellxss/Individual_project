@@ -26,7 +26,7 @@ class UserManagementTest extends TestCase
 
         $this->postJson(route('users.store'), $payload)
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('data.attributes.email');
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.attributes.email']);
 
         $user = User::where('email', 'manager@example.com')->sole();
         $this->assertTrue(Hash::check('new-password', $user->password));
@@ -39,7 +39,9 @@ class UserManagementTest extends TestCase
 
         $this->putJson(route('users.replace', $user), ['data' => ['attributes' => ['name' => 'New Name']]])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['data.attributes.email', 'data.attributes.password', 'data.attributes.role']);
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.attributes.email'])
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.attributes.password'])
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.attributes.role']);
 
         $this->putJson(route('users.replace', $user), $this->userPayload($user->email))
             ->assertOk()
@@ -56,7 +58,7 @@ class UserManagementTest extends TestCase
 
         $this->patchJson(route('users.update', $user), ['data' => ['attributes' => ['email' => $admin->email]]])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('data.attributes.email');
+            ->assertJsonFragment(['status' => 422, 'source' => 'data.attributes.email']);
 
         $this->patchJson(route('users.update', $user), ['data' => ['attributes' => ['name' => 'New Name']]])
             ->assertOk()
