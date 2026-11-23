@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\UserFilter;
+use App\Http\Requests\Api\V1\ReplaceUserRequest;
+use App\Http\Requests\Api\V1\StoreUserRequest;
+use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class UsersController extends APIController
 {
@@ -36,6 +40,53 @@ class UsersController extends APIController
             'User retrieved successfully.',
             new UserResource($user->load($this->userIncludes()))
         );
+    }
+
+    public function store(StoreUserRequest $request): JsonResponse
+    {
+        $user = User::create($request->mappedAttributes());
+
+        return $this->created('User created successfully.', new UserResource($user));
+    }
+
+    public function replace(ReplaceUserRequest $request, User $user): JsonResponse
+    {
+        return $this->saveUser($user, $request->mappedAttributes(), 'User replaced successfully.');
+    }
+
+    public function update(UpdateUserRequest $request, User $user): JsonResponse
+    {
+        return $this->saveUser($user, $request->mappedAttributes(), 'User updated successfully.');
+    }
+
+    public function destroy(User $user): JsonResponse
+    {
+        $this->authorize('delete', $user);
+
+        DB::transaction(function () use ($user): void {
+            $user = User::query()->lockForUpdate()->findOrFail($user->getKey());
+            abort_if(
+                $user->businessTransactions()->exists() || $user->createdLedgerEntries()->exists(),
+                409,
+                'This user has linked transactions or ledger entries.'
+            );
+
+            $user->tokens()->delete();
+            $user->delete();
+        });
+
+        return $this->ok('User deleted successfully.');
+    }
+
+    private function saveUser(User $user, array $attributes, string $message): JsonResponse
+    {
+        $user->fill($attributes);
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+        $user->save();
+
+        return $this->ok($message, new UserResource($user));
     }
 
     private function userIncludes(): array

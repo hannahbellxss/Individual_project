@@ -32,7 +32,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         'business-transactions/{business_transaction}',
         [BusinessTransactionController::class, 'update']
     )->name('business-transactions.update');
-    Route::apiResource('users', UsersController::class)->only(['index', 'show']);
+    Route::apiResource('users', UsersController::class)->only(['index', 'show', 'store', 'destroy']);
+    Route::put('users/{user}', [UsersController::class, 'replace'])->name('users.replace');
+    Route::patch('users/{user}', [UsersController::class, 'update'])->name('users.update');
     Route::scopeBindings()->group(function (): void {
         Route::apiResource('users.business-transactions', UserBusinessTransactionsController::class)
             ->only(['index', 'store', 'destroy']);

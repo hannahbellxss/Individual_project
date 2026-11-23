@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'attributes' => [
                 'name' => $this->name,
                 'email' => $this->email,
+                'isManager' => $this->role === 'admin',
                 'role' => $this->role,
                 'emailVerifiedAt' => $this->when(
                     $request->routeIs('users.show'),

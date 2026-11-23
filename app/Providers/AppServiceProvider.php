@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\BusinessTransaction;
 use App\Models\User;
 use App\Policies\V1\BusinessTransactionPolicy;
+use App\Policies\V1\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(BusinessTransaction::class, BusinessTransactionPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
         Route::model('user', User::class);
     }
 }

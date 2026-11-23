@@ -23,6 +23,14 @@ final class Abilities
 
     public const ManageUsers = 'user:manage';
 
+    public const CreateUser = 'user:create';
+
+    public const UpdateUser = 'user:update';
+
+    public const ReplaceUser = 'user:replace';
+
+    public const DeleteUser = 'user:delete';
+
     public static function for(User $user): array
     {
         if ($user->role === 'admin') {
@@ -32,6 +40,10 @@ final class Abilities
                 self::ReplaceBusinessTransaction,
                 self::DeleteBusinessTransaction,
                 self::ManageUsers,
+                self::CreateUser,
+                self::UpdateUser,
+                self::ReplaceUser,
+                self::DeleteUser,
             ];
         }
 
